@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="My Second Brain"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#185FA5"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>My Second Brain</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+:root {
+  --blue:#185FA5; --blue-light:#E6F1FB; --blue-mid:#85B7EB; --blue-dark:#0C447C;
+  --teal:#0F6E56; --teal-light:#E1F5EE; --teal-mid:#5DCAA5; --teal-dark:#085041;
+  --purple:#534AB7; --purple-light:#EEEDFE; --purple-mid:#AFA9EC; --purple-dark:#3C3489;
+  --amber:#854F0B; --amber-light:#FAEEDA; --amber-mid:#EF9F27;
+  --red:#A32D2D; --red-light:#FCEBEB; --red-mid:#F09595;
+  --text-primary:#1a1a1a; --text-secondary:#5f5e5a; --text-muted:#9c9a92;
+  --surface-0:#f5f4f0; --surface-1:#efeee9; --surface-2:#ffffff;
+  --border:#e0dfd8; --border-strong:#c8c7bf;
+  --radius:8px; --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root {
+    --text-primary:#e8e6df; --text-secondary:#a8a69f; --text-muted:#6e6c66;
+    --surface-0:#1a1918; --surface-1:#242320; --surface-2:#2e2c29;
+    --border:#3a3835; --border-strong:#4e4c48;
+    --blue-light:#0c2a44; --blue-mid:#1e4a7a; --blue-dark:#85B7EB;
+    --teal-light:#0a2a22; --teal-mid:#0f4a38; --teal-dark:#5DCAA5;
+    --purple-light:#1a1840; --purple-mid:#2e2a7a; --purple-dark:#AFA9EC;
+    --amber-light:#2a1e08; --amber-mid:#5a3a0a;
+    --red-light:#2a0e0e; --red-mid:#7a2222;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--surface-0);color:var(--text-primary);}
+#app{height:100%;max-width:680px;margin:0 auto;display:flex;flex-direction:column;position:relative;background:var(--surface-2);}
+.screen{display:none;flex-direction:column;height:100%;position:absolute;inset:0;}
+.screen.active{display:flex;}
+.topbar{display:flex;align-items:center;gap:8px;padding:calc(12px + var(--safe-top)) 14px 10px;border-bottom:0.5px solid var(--border);background:var(--surface-2);flex-shrink:0;}
+.topbar-title{font-size:15px;font-weight:600;color:var(--text-primary);flex:1;}
+.topbar-sub{font-size:11px;color:var(--text-muted);}
+.tb-btn{background:none;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 10px;cursor:pointer;color:var(--text-secondary);font-size:12px;display:flex;align-items:center;gap:4px;transition:background .15s;white-space:nowrap;flex-shrink:0;}
+.tb-btn:active{background:var(--surface-1);}
+.tb-btn.accent{background:var(--blue);color:#fff;border-color:var(--blue);}
+.btn-primary{background:var(--blue);color:#fff;border:none;border-radius:var(--radius);padding:12px 16px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;justify-content:center;transition:opacity .15s;white-space:nowrap;width:100%;}
+.btn-primary:active{opacity:.82;}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;}
+.btn-ghost{background:none;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:10px 14px;font-size:13px;color:var(--text-secondary);cursor:pointer;white-space:nowrap;}
+.btn-ghost:active{background:var(--surface-1);}
+.field-label{font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+.field-input{background:var(--surface-1);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:10px 12px;font-size:14px;color:var(--text-primary);width:100%;font-family:inherit;}
+.field-input:focus{outline:none;border-color:var(--blue-mid);background:var(--surface-2);}
+select.field-input{cursor:pointer;}
+.notes-area{width:100%;border:0.5px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);padding:10px 12px;font-size:14px;color:var(--text-primary);font-family:inherit;resize:none;line-height:1.7;}
+.notes-area:focus{outline:none;border-color:var(--blue-mid);}
+.scroll-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.nav-bar{display:flex;border-top:0.5px solid var(--border);background:var(--surface-2);flex-shrink:0;padding-bottom:var(--safe-bottom);}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px 7px;cursor:pointer;color:var(--text-muted);font-size:10px;border:none;background:none;transition:color .15s;}
+.nav-item.active{color:var(--blue);}
+.nav-item i{font-size:20px;}
+.mcard{background:var(--surface-1);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;transition:border-color .15s;display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;}
+.mcard:active{border-color:var(--border-strong);}
+.ai-panel{background:var(--purple-light);border:0.5px solid var(--purple-mid);border-radius:12px;padding:14px;}
+.ai-lbl{font-size:10px;font-weight:600;color:var(--purple);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;align-items:center;gap:5px;}
+.ai-item{display:flex;gap:8px;padding:7px 10px;background:var(--surface-2);border-radius:8px;border:0.5px solid var(--purple-mid);margin-bottom:5px;align-items:flex-start;}
+.ai-dot{width:6px;height:6px;border-radius:50%;margin-top:6px;flex-shrink:0;}
+.ai-t{font-size:13px;color:var(--purple-dark);line-height:1.5;}
+.ai-act{display:flex;gap:8px;padding:7px 10px;background:var(--teal-light);border-radius:8px;border:0.5px solid var(--teal-mid);margin-bottom:5px;align-items:flex-start;}
+.ai-chk{width:14px;height:14px;border-radius:3px;border:2px solid var(--teal);margin-top:3px;flex-shrink:0;}
+.ai-at{font-size:13px;color:var(--teal-dark);line-height:1.5;}
+.spinner{width:14px;height:14px;border-radius:50%;border:2px solid var(--purple-mid);border-top-color:var(--purple);animation:spin .7s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.pchip{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:5px 10px;border-radius:10px;border:0.5px solid var(--border-strong);cursor:pointer;background:var(--surface-1);color:var(--text-secondary);transition:all .15s;white-space:nowrap;}
+.pchip.active{background:var(--blue-light);color:var(--blue-dark);border-color:var(--blue-mid);border-width:1.5px;}
+.pchip-star{font-size:10px;color:var(--blue);display:none;}
+.pchip-star.show{display:inline;}
+.set-def-btn{font-size:11px;padding:4px 10px;border-radius:8px;border:0.5px solid var(--border-strong);background:var(--surface-1);color:var(--text-secondary);cursor:pointer;white-space:nowrap;}
+.set-def-btn.is-def{background:var(--blue-light);color:var(--blue-dark);border-color:var(--blue-mid);}
+.mode-tab{flex:1;padding:7px 4px;border-radius:8px;border:0.5px solid var(--border-strong);background:var(--surface-1);font-size:11px;color:var(--text-secondary);cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center;gap:3px;}
+.mode-tab i{font-size:16px;}
+.mode-tab.active{background:var(--blue-light);color:var(--blue-dark);border-color:var(--blue);border-width:1.5px;}
+.spen-tool{width:30px;height:30px;border-radius:7px;border:0.5px solid var(--border-strong);background:var(--surface-2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text-secondary);flex-shrink:0;}
+.spen-tool.on{background:var(--blue-light);border-color:var(--blue);color:var(--blue-dark);}
+.spen-tool.era{background:var(--amber-light);border-color:var(--amber-mid);color:var(--amber);}
+.cdot{width:19px;height:19px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;flex-shrink:0;}
+.cdot.sel{border-color:var(--text-primary);}
+.szb{font-size:11px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--border-strong);background:var(--surface-1);cursor:pointer;color:var(--text-secondary);}
+.szb.on{background:var(--blue-light);color:var(--blue-dark);border-color:var(--blue);}
+.dv{width:0.5px;height:22px;background:var(--border-strong);margin:0 2px;flex-shrink:0;}
+.canvas-region{flex:1;position:relative;overflow:hidden;}
+canvas#spen-fc{display:block;touch-action:none;cursor:crosshair;}
+.sheet-overlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:20;align-items:flex-end;}
+.sheet-overlay.open{display:flex;}
+.sheet{background:var(--surface-2);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + var(--safe-bottom));width:100%;max-height:80%;overflow-y:auto;}
+.toast{position:fixed;bottom:calc(80px + var(--safe-bottom));left:50%;transform:translateX(-50%);background:var(--text-primary);color:var(--surface-2);font-size:12px;padding:8px 18px;border-radius:20px;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;z-index:100;}
+.toast.show{opacity:1;}
+.setup-screen{position:absolute;inset:0;background:var(--surface-2);z-index:50;display:none;flex-direction:column;}
+.setup-screen.visible{display:flex;}
+.setup-progress{display:flex;gap:4px;padding:10px 16px 0;flex-shrink:0;}
+.prog-dot{flex:1;height:3px;border-radius:2px;background:var(--border-strong);transition:background .3s;}
+.prog-dot.done{background:var(--blue);}
+.prog-dot.active{background:var(--blue-mid);}
+.setup-body{flex:1;overflow-y:auto;padding:20px 16px 16px;}
+.setup-step{display:none;}
+.setup-step.active{display:block;}
+.setup-heading{font-size:24px;font-weight:700;color:var(--text-primary);margin-bottom:4px;}
+.setup-sub{font-size:14px;color:var(--text-secondary);margin-bottom:20px;line-height:1.65;}
+.setup-footer{padding:12px 16px calc(16px + var(--safe-bottom));border-top:0.5px solid var(--border);flex-shrink:0;background:var(--surface-2);}
+.domain-row{display:flex;align-items:center;gap:10px;padding:12px 13px;background:var(--surface-1);border:0.5px solid var(--border);border-radius:10px;margin-bottom:8px;cursor:grab;}
+.domain-row:active{cursor:grabbing;}
+.domain-color{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+.domain-name-input{flex:1;background:none;border:none;font-size:14px;color:var(--text-primary);font-family:inherit;font-weight:600;}
+.domain-name-input:focus{outline:none;}
+.device-card{background:var(--blue-light);border:1.5px solid var(--blue-mid);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:12px;}
+.connect-row{display:flex;align-items:center;gap:12px;padding:14px;background:var(--surface-1);border:0.5px solid var(--border-strong);border-radius:12px;cursor:pointer;margin-bottom:8px;}
+.connect-row:active{background:var(--surface-0);}
+.connect-row.connected{border-color:var(--teal-mid);background:var(--teal-light);}
+.connect-status{margin-left:auto;font-size:11px;padding:3px 9px;border-radius:8px;font-weight:600;}
+.connect-status.pending{background:var(--surface-0);color:var(--text-muted);border:0.5px solid var(--border-strong);}
+.connect-status.ok{background:var(--teal-light);color:var(--teal-dark);border:0.5px solid var(--teal-mid);}
+.privacy-box{background:var(--surface-1);border:0.5px solid var(--border);border-radius:12px;padding:14px 16px;}
+.privacy-item{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;}
+.privacy-item:last-child{margin-bottom:0;}
+.privacy-icon{font-size:17px;color:var(--teal);flex-shrink:0;margin-top:2px;}
+.privacy-text{font-size:13px;color:var(--text-secondary);line-height:1.65;}
+.privacy-text strong{color:var(--text-primary);font-weight:600;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="setup-screen visible" id="setup-screen">
+  <div style="padding:calc(14px + var(--safe-top)) 16px 8px;border-bottom:0.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:10px;background:var(--surface-2);">
+    <div style="width:34px;height:34px;border-radius:9px;background:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <i class="ti ti-brain" style="font-size:20px;color:#fff;"></i>
+    </div>
+    <div>
+      <div style="font-size:16px;font-weight:700;color:var(--text-primary);">My Second Brain</div>
+      <div style="font-size:11px;color:var(--text-muted);">Setup · step <span id="step-num">1</span> of 5</div>
+    </div>
+    <div style="margin-left:auto;font-size:11px;color:var(--text-muted);">v1.4</div>
+  </div>
+  <div class="setup-progress" id="setup-progress">
+    <div class="prog-dot active" id="pd0"></div>
+    <div class="prog-dot" id="pd1"></div>
+    <div class="prog-dot" id="pd2"></div>
+    <div class="prog-dot" id="pd3"></div>
+    <div class="prog-dot" id="pd4"></div>
+  </div>
+  <div class="setup-body">
+
+    <div class="setup-step active" id="step-0">
+      <div class="setup-heading">Welcome.</div>
+      <div class="setup-sub">Let's get your second brain ready. This takes about two minutes and only happens once — unless a future upgrade adds new settings.</div>
+      <div class="field-label" style="margin-bottom:5px;">Your preferred name</div>
+      <input class="field-input" id="setup-name" placeholder="e.g. Marcus" oninput="validateStep(0)" style="margin-bottom:14px;font-size:16px;"/>
+      <div class="field-label" style="margin-bottom:5px;">Your role</div>
+      <input class="field-input" id="setup-role" placeholder="e.g. CEO, Founder, Executive" oninput="validateStep(0)" style="margin-bottom:18px;"/>
+      <div style="background:var(--blue-light);border:0.5px solid var(--blue-mid);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--blue-dark);line-height:1.6;">
+        <i class="ti ti-info-circle" style="font-size:14px;margin-right:5px;"></i>
+        Your name personalizes AI summaries, action item ownership, and home screen greetings throughout the app.
+      </div>
+    </div>
+
+    <div class="setup-step" id="step-1">
+      <div class="setup-heading">Your device.</div>
+      <div class="setup-sub">Detected automatically. The app sets your default capture mode and canvas style to match your device.</div>
+      <div class="device-card" id="det-card">
+        <div style="font-size:36px;color:var(--blue);" id="det-icon"><i class="ti ti-device-tablet"></i></div>
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--blue-dark);" id="det-name">Detecting...</div>
+          <div style="font-size:12px;color:var(--blue);margin-top:4px;line-height:1.65;" id="det-defaults"></div>
+        </div>
+      </div>
+      <div style="background:var(--surface-1);border:0.5px solid var(--border);border-radius:10px;padding:12px 14px;">
+        <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">All your devices</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;">
+            <i class="ti ti-device-tablet" style="font-size:18px;color:var(--blue);"></i>
+            <div><strong>Tab S6</strong> — Meeting Notes canvas · dot grid</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;">
+            <i class="ti ti-device-mobile" style="font-size:18px;color:var(--purple);"></i>
+            <div><strong>Galaxy Z Fold 5</strong> — Voice capture default</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;">
+            <i class="ti ti-device-laptop" style="font-size:18px;color:var(--teal);"></i>
+            <div><strong>Microsoft Surface</strong> — Type capture default</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-step" id="step-2">
+      <div class="setup-heading">Your life domains.</div>
+      <div class="setup-sub">Rename any domain and drag to reorder. The order here is the order they appear throughout the app.</div>
+      <div id="domains-list">
+        <div class="domain-row" draggable="true" data-domain="0" ondragstart="dragStart(event)" ondragover="dragOver(event)" ondrop="dropDomain(event)">
+          <i class="ti ti-grip-vertical" style="color:var(--text-muted);font-size:18px;cursor:grab;"></i>
+          <div class="domain-color" style="background:#185FA5;"></div>
+          <input class="domain-name-input" id="domain-0" value="Business" oninput="validateStep(2)"/>
+          <span style="font-size:11px;color:var(--text-muted);">1</span>
+        </div>
+        <div class="domain-row" draggable="true" data-domain="1" ondragstart="dragStart(event)" ondragover="dragOver(event)" ondrop="dropDomain(event)">
+          <i class="ti ti-grip-vertical" style="color:var(--text-muted);font-size:18px;cursor:grab;"></i>
+          <div class="domain-color" style="background:#0F6E56;"></div>
+          <input class="domain-name-input" id="domain-1" value="Personal" oninput="validateStep(2)"/>
+          <span style="font-size:11px;color:var(--text-muted);">2</span>
+        </div>
+        <div class="domain-row" draggable="true" data-domain="2" ondragstart="dragStart(event)" ondragover="dragOver(event)" ondrop="dropDomain(event)">
+          <i class="ti ti-grip-vertical" style="color:var(--text-muted);font-size:18px;cursor:grab;"></i>
+          <div class="domain-color" style="background:#534AB7;"></div>
+          <input class="domain-name-input" id="domain-2" value="Spiritual" oninput="validateStep(2)"/>
+          <span style="font-size:11px;color:var(--text-muted);">3</span>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:8px;display:flex;align-items:center;gap:5px;">
+        <i class="ti ti-grip-vertical"></i> Drag to reorder · tap name to rename
+      </div>
+    </div>
+
+    <div class="setup-step" id="step-3">
+      <div class="setup-heading">Connect your tools.</div>
+      <div class="setup-sub">Connect Microsoft to sync notes into OneNote and send action items to Microsoft To Do. Your password never touches this app.</div>
+      <div class="connect-row" id="ms-row" onclick="connectMicrosoft()">
+        <i class="ti ti-brand-windows" style="font-size:26px;color:var(--blue);"></i>
+        <div>
+          <div style="font-size:14px;font-weight:600;color:var(--text-primary);">Microsoft 365</div>
+          <div style="font-size:12px;color:var(--text-secondary);">OneNote · To Do · Outlook calendar</div>
+        </div>
+        <div class="connect-status pending" id="ms-status">Connect</div>
+      </div>
+      <div class="connect-row" style="opacity:.5;cursor:not-allowed;">
+        <i class="ti ti-brand-google" style="font-size:26px;color:var(--amber);"></i>
+        <div>
+          <div style="font-size:14px;font-weight:600;color:var(--text-primary);">Google · Gemini</div>
+          <div style="font-size:12px;color:var(--text-secondary);">Auto-import car session transcripts — V2</div>
+        </div>
+        <div class="connect-status pending">Soon</div>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:8px;display:flex;align-items:center;gap:5px;">
+        <i class="ti ti-lock"></i> OAuth sign-in — your password stays with Microsoft
+      </div>
+      <div style="font-size:12px;color:var(--blue);margin-top:8px;cursor:pointer;" onclick="skipMs()">Skip for now — connect later in Settings</div>
+    </div>
+
+    <div class="setup-step" id="step-4">
+      <div class="setup-heading">Your privacy.</div>
+      <div class="setup-sub">Here is exactly what happens with your data.</div>
+      <div class="privacy-box">
+        <div class="privacy-item">
+          <i class="ti ti-device-tablet privacy-icon"></i>
+          <div class="privacy-text"><strong>Your notes stay on your devices.</strong> Everything you write is stored locally — Tab S6, Fold 5, or Surface. There are no My Second Brain servers.</div>
+        </div>
+        <div class="privacy-item">
+          <i class="ti ti-brand-windows privacy-icon"></i>
+          <div class="privacy-text"><strong>OneNote is your permanent home.</strong> Exports go directly to your Microsoft account. Microsoft's privacy policy applies.</div>
+        </div>
+        <div class="privacy-item">
+          <i class="ti ti-robot privacy-icon"></i>
+          <div class="privacy-text"><strong>The only external call is Claude AI.</strong> When you tap "Process with AI," your note text is sent to Anthropic's Claude API. No other data leaves your device.</div>
+        </div>
+        <div class="privacy-item" style="margin-bottom:0;">
+          <i class="ti ti-lock privacy-icon"></i>
+          <div class="privacy-text"><strong>No accounts, no ads, no tracking.</strong> My Second Brain does not create accounts, serve ads, or track usage. Your second brain belongs to you.</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;margin-top:16px;padding:13px 14px;background:var(--surface-1);border-radius:10px;border:0.5px solid var(--border);">
+        <input type="checkbox" id="privacy-agree" onchange="validateStep(4)" style="margin-top:2px;flex-shrink:0;width:18px;height:18px;cursor:pointer;accent-color:var(--blue);"/>
+        <label for="privacy-agree" style="font-size:13px;color:var(--text-secondary);cursor:pointer;line-height:1.6;">I understand how my data is used and I'm ready to start using My Second Brain.</label>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:14px;">My Second Brain v1.4 · Built with Claude</div>
+    </div>
+
+  </div>
+  <div class="setup-footer">
+    <div style="display:flex;gap:8px;">
+      <button class="btn-ghost" id="setup-back" onclick="setupBack()" style="display:none;">Back</button>
+      <button class="btn-primary" id="setup-next" onclick="setupNext()" disabled>
+        <span id="setup-next-lbl">Continue</span> <i class="ti ti-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:9px;flex:1;">
+      <div style="width:28px;height:28px;border-radius:7px;background:var(--blue);display:flex;align-items:center;justify-content:center;">
+        <i class="ti ti-brain" style="font-size:16px;color:#fff;"></i>
+      </div>
+      <div>
+        <div class="topbar-title" id="home-greeting">My Second Brain</div>
+        <div class="topbar-sub" id="home-date"></div>
+      </div>
+    </div>
+    <button class="tb-btn" onclick="go('settings')"><i class="ti ti-settings"></i></button>
+    <button class="tb-btn" onclick="go('search')"><i class="ti ti-search"></i></button>
+  </div>
+  <div class="scroll-body" style="padding:14px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div style="border-radius:12px;border:2px solid var(--blue);padding:14px;cursor:pointer;background:var(--blue-light);" onclick="go('capture')">
+        <div style="font-size:22px;margin-bottom:6px;color:var(--blue);"><i class="ti ti-notes"></i></div>
+        <div style="font-size:14px;font-weight:600;color:var(--blue-dark);">Meeting Notes</div>
+        <div style="font-size:11px;color:var(--blue);margin-top:3px;" id="home-mode-sub">Write, type, voice, photo</div>
+      </div>
+      <div style="border-radius:12px;border:2px solid var(--teal-mid);padding:14px;cursor:pointer;background:var(--teal-light);" onclick="go('car')">
+        <div style="font-size:22px;margin-bottom:6px;color:var(--teal);"><i class="ti ti-car"></i></div>
+        <div style="font-size:14px;font-weight:600;color:var(--teal-dark);">Car session</div>
+        <div style="font-size:11px;color:var(--teal);margin-top:3px;">Gemini → structured notes</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
+      <div style="border-radius:12px;border:0.5px solid var(--border);padding:14px;cursor:pointer;background:var(--surface-1);" onclick="go('search')">
+        <div style="font-size:22px;margin-bottom:6px;color:var(--text-muted);"><i class="ti ti-history"></i></div>
+        <div style="font-size:14px;font-weight:600;color:var(--text-primary);">Find past notes</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Search everything</div>
+      </div>
+      <div style="border-radius:12px;border:0.5px solid var(--border);padding:14px;cursor:pointer;background:var(--surface-1);" onclick="go('inbox')">
+        <div style="font-size:22px;margin-bottom:6px;color:var(--text-muted);"><i class="ti ti-inbox"></i></div>
+        <div style="font-size:14px;font-weight:600;color:var(--text-primary);">Inbox <span id="inbox-badge" style="font-size:11px;background:#E24B4A;color:#fff;border-radius:8px;padding:1px 7px;margin-left:3px;"></span></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Unprocessed captures</div>
+      </div>
+    </div>
+    <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Recent</div>
+    <div id="home-list"></div>
+  </div>
+  <div class="nav-bar">
+    <button class="nav-item active" onclick="go('home')"><i class="ti ti-home"></i>Home</button>
+    <button class="nav-item" onclick="go('car')"><i class="ti ti-car"></i>Car</button>
+    <button class="nav-item" onclick="go('capture')"><i class="ti ti-notes"></i>Notes</button>
+    <button class="nav-item" onclick="go('search')"><i class="ti ti-search"></i>Search</button>
+    <button class="nav-item" onclick="go('inbox')"><i class="ti ti-inbox"></i>Inbox</button>
+  </div>
+</div>
+
+<!-- MEETING NOTES CAPTURE -->
+<div id="screen-capture" class="screen" style="position:absolute;">
+  <div class="topbar">
+    <button class="tb-btn" onclick="go('home')"><i class="ti ti-arrow-left"></i></button>
+    <div class="topbar-title" style="flex:1;">Meeting Notes</div>
+    <button class="tb-btn" onclick="undoStroke()"><i class="ti ti-arrow-back-up"></i></button>
+    <button class="tb-btn" onclick="clearCanvas()"><i class="ti ti-trash"></i></button>
+    <button class="tb-btn accent" onclick="openSheet()"><i class="ti ti-text-recognition"></i> Read</button>
+  </div>
+  <div style="display:flex;gap:6px;padding:6px 10px;border-bottom:0.5px solid var(--border);background:var(--surface-1);flex-shrink:0;flex-wrap:wrap;align-items:center;">
+    <div class="pchip active" id="chip-lined" onclick="selectStyle('lined')"><i class="ti ti-align-justified" style="font-size:12px"></i>Lined<span class="pchip-star show" id="star-lined"><i class="ti ti-star"></i></span></div>
+    <div class="pchip" id="chip-blank" onclick="selectStyle('blank')"><i class="ti ti-file" style="font-size:12px"></i>Blank<span class="pchip-star" id="star-blank"><i class="ti ti-star"></i></span></div>
+    <div class="pchip" id="chip-dot" onclick="selectStyle('dot')"><i class="ti ti-grid-dots" style="font-size:12px"></i>Dot<span class="pchip-star" id="star-dot"><i class="ti ti-star"></i></span></div>
+    <div style="flex:1;"></div>
+    <button class="set-def-btn is-def" id="set-def-btn" onclick="setAsDefault()"><i class="ti ti-star" style="font-size:11px;margin-right:2px;"></i><span id="set-def-lbl">Default</span></button>
+  </div>
+  <div style="display:flex;align-items:center;gap:5px;padding:5px 8px;background:var(--surface-1);border-bottom:0.5px solid var(--border);flex-shrink:0;flex-wrap:wrap;">
+    <div class="spen-tool on" id="tool-pen" onclick="setTool('pen')"><i class="ti ti-pencil"></i></div>
+    <div class="spen-tool" id="tool-eraser" onclick="setTool('eraser')"><i class="ti ti-eraser"></i></div>
+    <div class="dv"></div>
+    <div class="cdot sel" style="background:#1a1a1a;" onclick="setColor('#1a1a1a',this)"></div>
+    <div class="cdot" style="background:#185FA5;" onclick="setColor('#185FA5',this)"></div>
+    <div class="cdot" style="background:#A32D2D;" onclick="setColor('#A32D2D',this)"></div>
+    <div class="cdot" style="background:#0F6E56;" onclick="setColor('#0F6E56',this)"></div>
+    <div class="cdot" style="background:#854F0B;" onclick="setColor('#854F0B',this)"></div>
+    <div class="dv"></div>
+    <div class="szb on" id="sz-fine" onclick="setSize(1.5,this)">Fine</div>
+    <div class="szb" id="sz-med" onclick="setSize(3.5,this)">Med</div>
+    <div class="szb" id="sz-bold" onclick="setSize(6,this)">Bold</div>
+    <div style="margin-left:auto;display:flex;gap:4px;">
+      <div class="mode-tab active" id="mtab-write" onclick="setCaptureMode('write')" style="padding:4px 8px;font-size:11px;"><i class="ti ti-pencil"></i>Write</div>
+      <div class="mode-tab" id="mtab-type" onclick="setCaptureMode('type')" style="padding:4px 8px;font-size:11px;"><i class="ti ti-keyboard"></i>Type</div>
+      <div class="mode-tab" id="mtab-voice" onclick="setCaptureMode('voice')" style="padding:4px 8px;font-size:11px;"><i class="ti ti-microphone"></i>Voice</div>
+      <div class="mode-tab" id="mtab-photo" onclick="setCaptureMode('photo')" style="padding:4px 8px;font-size:11px;"><i class="ti ti-camera"></i>Photo</div>
+    </div>
+  </div>
+  <div class="canvas-region" id="spen-region"><canvas id="spen-fc"></canvas></div>
+  <div id="type-zone" style="display:none;flex:1;padding:10px 12px;flex-direction:column;">
+    <textarea class="notes-area" id="type-notes" style="flex:1;min-height:200px;" placeholder="Capture fast — !! for important, ? for follow-up.&#10;&#10;Don't edit as you go — just capture everything."></textarea>
+  </div>
+  <div id="voice-zone" style="display:none;flex:1;padding:20px 16px;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+    <div onclick="toggleVoice()" id="voice-ring" style="width:70px;height:70px;border-radius:50%;background:var(--blue-light);border:2.5px solid var(--blue-mid);display:flex;align-items:center;justify-content:center;cursor:pointer;">
+      <i class="ti ti-microphone" style="font-size:28px;color:var(--blue);" id="voice-icon"></i>
+    </div>
+    <div style="font-size:13px;color:var(--text-secondary);" id="voice-status">Tap to record</div>
+    <div style="font-size:14px;color:var(--text-primary);background:var(--surface-1);border:0.5px solid var(--border);border-radius:10px;padding:12px 14px;width:100%;min-height:90px;line-height:1.7;" id="voice-text">Your notes will appear here...</div>
+  </div>
+  <div id="photo-zone" style="display:none;flex:1;padding:16px;flex-direction:column;gap:12px;">
+    <div onclick="simPhoto()" style="border:2px dashed var(--border-strong);border-radius:12px;padding:32px;text-align:center;cursor:pointer;background:var(--surface-1);">
+      <i class="ti ti-camera-plus" style="font-size:32px;color:var(--text-muted);display:block;margin-bottom:8px;"></i>
+      <div style="font-size:14px;color:var(--text-secondary);">Tap to photograph your notebook</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Claude extracts and structures handwritten text</div>
+    </div>
+    <div id="photo-result" style="display:none;font-size:14px;color:var(--text-secondary);background:var(--surface-1);border:0.5px solid var(--border);border-radius:10px;padding:12px 14px;white-space:pre-wrap;line-height:1.7;"></div>
+  </div>
+  <div style="display:none;gap:8px;padding:10px 14px calc(10px + var(--safe-bottom));border-top:0.5px solid var(--border);background:var(--surface-2);flex-shrink:0;" id="cap-bottom-bar">
+    <button class="btn-primary" style="flex:1;" onclick="openSheet()"><i class="ti ti-robot"></i> Process with AI</button>
+    <button class="btn-ghost" onclick="saveRaw()">Save raw</button>
+  </div>
+  <div class="sheet-overlay" id="sheet-overlay" onclick="maybeCloseSheet(event)">
+    <div class="sheet">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+        <i class="ti ti-text-recognition" style="font-size:18px;color:var(--text-muted)"></i>
+        <div style="font-size:15px;font-weight:600;color:var(--text-primary);flex:1;">Extracted text</div>
+        <button class="tb-btn" onclick="closeSheet()"><i class="ti ti-x"></i></button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div><div class="field-label">Meeting / person</div><input class="field-input" id="cap-mtitle" placeholder="Board strategy call"/></div>
+        <div><div class="field-label">Domain</div><select class="field-input" id="cap-domain"><option value="business">Business</option><option value="personal">Personal</option><option value="spiritual">Spiritual</option></select></div>
+      </div>
+      <textarea class="notes-area" id="ocr-ta" style="min-height:100px;margin-bottom:12px;"></textarea>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button class="btn-primary" style="font-size:13px;padding:10px 14px;flex:none;" onclick="processAI()"><i class="ti ti-robot"></i> Process with AI</button>
+        <button class="btn-ghost" style="font-size:13px;" onclick="saveFromSheet()">Save raw</button>
+        <button class="tb-btn" style="margin-left:auto;" onclick="closeSheet()">Close</button>
+      </div>
+      <div class="ai-panel" id="cap-ai-box" style="display:none;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><div class="spinner" id="cap-spin"></div><div style="font-size:13px;font-weight:600;color:var(--purple-dark);" id="cap-ai-status">Processing...</div></div>
+        <div id="cap-ai-out" style="display:none;">
+          <div style="margin-bottom:9px;"><div class="ai-lbl">Summary</div><div style="font-size:13px;color:var(--purple-dark);line-height:1.6;" id="cap-sum"></div></div>
+          <div style="margin-bottom:9px;"><div class="ai-lbl">Decisions</div><div id="cap-decs"></div></div>
+          <div><div class="ai-lbl">Action items</div><div id="cap-acts"></div></div>
+          <button style="background:var(--blue);color:#fff;border:none;border-radius:var(--radius);padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;margin-top:10px;" onclick="showToast('Formatted and ready to paste into OneNote.')"><i class="ti ti-brand-windows"></i> Export to OneNote</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CAR SESSION -->
+<div id="screen-car" class="screen">
+  <div class="topbar">
+    <button class="tb-btn" onclick="go('home')"><i class="ti ti-arrow-left"></i></button>
+    <div style="flex:1"><div class="topbar-title">Car session</div><div class="topbar-sub">Gemini brainstorm → structured notes</div></div>
+  </div>
+  <div class="scroll-body" style="padding:14px;">
+    <div style="background:var(--teal-light);border:0.5px solid var(--teal-mid);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--teal);line-height:1.7;"><strong style="color:var(--teal-dark);">How it works:</strong> Have your Gemini conversation while driving → park → paste transcript or dictate → Claude structures it into your second brain.</div>
+    <div style="margin-bottom:12px;">
+      <div class="field-label">Session topic</div>
+      <input class="field-input" id="car-title" placeholder="e.g. Q3 strategy brainstorm" style="margin-bottom:12px;"/>
+      <div class="field-label">Domain</div>
+      <div style="display:flex;gap:6px;margin-bottom:12px;" id="car-domain-btns">
+        <div style="flex:1;padding:9px;border-radius:9px;border:1.5px solid var(--blue);background:var(--blue-light);text-align:center;font-size:13px;cursor:pointer;color:var(--blue-dark);font-weight:600;" onclick="setCarDomain('business',this)" id="car-d-0">Business</div>
+        <div style="flex:1;padding:9px;border-radius:9px;border:0.5px solid var(--border-strong);background:var(--surface-1);text-align:center;font-size:13px;cursor:pointer;color:var(--text-secondary);" onclick="setCarDomain('personal',this)" id="car-d-1">Personal</div>
+        <div style="flex:1;padding:9px;border-radius:9px;border:0.5px solid var(--border-strong);background:var(--surface-1);text-align:center;font-size:13px;cursor:pointer;color:var(--text-secondary);" onclick="setCarDomain('spiritual',this)" id="car-d-2">Spiritual</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <button class="btn-ghost" style="flex:1;font-size:13px;" onclick="showCarNotes()"><i class="ti ti-clipboard"></i> Paste</button>
+      <button class="btn-ghost" style="flex:1;font-size:13px;" onclick="showCarVoice()"><i class="ti ti-microphone"></i> Dictate</button>
+      <button class="btn-ghost" style="flex:1;font-size:13px;" onclick="simulateCar()"><i class="ti ti-sparkles"></i> Demo</button>
+    </div>
+    <textarea class="notes-area" id="car-notes" style="min-height:120px;margin-bottom:10px;" placeholder="Paste your Gemini transcript or notes from the drive..."></textarea>
+    <div id="car-voice-z" style="display:none;background:var(--surface-1);border:0.5px solid var(--border-strong);border-radius:10px;padding:16px;text-align:center;margin-bottom:10px;">
+      <div onclick="toggleCarVoice()" id="car-ring" style="width:52px;height:52px;border-radius:50%;background:var(--teal-light);border:2px solid var(--teal-mid);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;cursor:pointer;"><i class="ti ti-microphone" style="font-size:20px;color:var(--teal);" id="car-vicon"></i></div>
+      <div style="font-size:13px;color:var(--text-secondary);" id="car-vstatus">Tap to start</div>
+      <div style="font-size:13px;color:var(--text-primary);margin-top:8px;text-align:left;background:var(--surface-2);border-radius:8px;padding:10px 12px;min-height:36px;border:0.5px solid var(--border);line-height:1.6;" id="car-vtext"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <button class="btn-primary" style="flex:1;" onclick="processCarSession()"><i class="ti ti-robot"></i> Structure with Claude</button>
+      <button class="btn-ghost" onclick="saveCarRaw()">Later</button>
+    </div>
+    <div class="ai-panel" id="car-ai-panel" style="display:none;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><div class="spinner" id="car-spin"></div><div style="font-size:13px;font-weight:600;color:var(--purple-dark);" id="car-ai-status">Structuring your session...</div></div>
+      <div id="car-ai-out" style="display:none;">
+        <div style="margin-bottom:9px;"><div class="ai-lbl">Summary</div><div style="font-size:13px;color:var(--purple-dark);line-height:1.6;" id="car-sum"></div></div>
+        <div style="margin-bottom:9px;"><div class="ai-lbl"><i class="ti ti-bulb" style="font-size:12px"></i> Key ideas</div><div id="car-ideas"></div></div>
+        <div style="margin-bottom:9px;"><div class="ai-lbl">Actions</div><div id="car-acts"></div></div>
+        <div><div class="ai-lbl"><i class="ti ti-help-circle" style="font-size:12px"></i> Open questions</div><div id="car-qs"></div></div>
+        <button style="background:var(--blue);color:#fff;border:none;border-radius:var(--radius);padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;margin-top:10px;" onclick="showToast('Ready for your OneNote Ideas section.')"><i class="ti ti-brand-windows"></i> Send to OneNote</button>
+      </div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="nav-item" onclick="go('home')"><i class="ti ti-home"></i>Home</button>
+    <button class="nav-item active" onclick="go('car')"><i class="ti ti-car"></i>Car</button>
+    <button class="nav-item" onclick="go('capture')"><i class="ti ti-notes"></i>Notes</button>
+    <button class="nav-item" onclick="go('search')"><i class="ti ti-search"></i>Search</button>
+    <button class="nav-item" onclick="go('inbox')"><i class="ti ti-inbox"></i>Inbox</button>
+  </div>
+</div>
+
+<!-- INBOX -->
+<div id="screen-inbox" class="screen">
+  <div class="topbar"><button class="tb-btn" onclick="go('home')"><i class="ti ti-arrow-left"></i></button><div class="topbar-title">Inbox</div></div>
+  <div style="padding:8px 14px;font-size:13px;color:var(--text-secondary);background:var(--surface-1);border-bottom:0.5px solid var(--border);flex-shrink:0;">Everything lands here first. Process each item to move it to permanent notes.</div>
+  <div class="scroll-body" style="padding:12px 14px;" id="inbox-list"></div>
+  <div class="nav-bar">
+    <button class="nav-item" onclick="go('home')"><i class="ti ti-home"></i>Home</button>
+    <button class="nav-item" onclick="go('car')"><i class="ti ti-car"></i>Car</button>
+    <button class="nav-item" onclick="go('capture')"><i class="ti ti-notes"></i>Notes</button>
+    <button class="nav-item" onclick="go('search')"><i class="ti ti-search"></i>Search</button>
+    <button class="nav-item active" onclick="go('inbox')"><i class="ti ti-inbox"></i>Inbox</button>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div id="screen-search" class="screen">
+  <div class="topbar"><button class="tb-btn" onclick="go('home')"><i class="ti ti-arrow-left"></i></button><div class="topbar-title">Find notes</div></div>
+  <div style="padding:10px 14px;border-bottom:0.5px solid var(--border);flex-shrink:0;">
+    <div style="display:flex;align-items:center;gap:8px;background:var(--surface-1);border:0.5px solid var(--border-strong);border-radius:10px;padding:10px 13px;">
+      <i class="ti ti-search" style="font-size:16px;color:var(--text-muted);"></i>
+      <input style="flex:1;background:none;border:none;font-size:14px;color:var(--text-primary);font-family:inherit;" placeholder="Search by person, topic, keyword..." oninput="doSearch(this.value)" id="search-q"/>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;padding:8px 14px;overflow-x:auto;border-bottom:0.5px solid var(--border);flex-shrink:0;">
+    <div class="pchip active" onclick="setFilter('all',this)">All</div>
+    <div class="pchip" onclick="setFilter('meeting',this)">Meetings</div>
+    <div class="pchip" onclick="setFilter('car',this)">Car sessions</div>
+    <div class="pchip" onclick="setFilter('business',this)" id="filter-d0">Business</div>
+    <div class="pchip" onclick="setFilter('personal',this)" id="filter-d1">Personal</div>
+    <div class="pchip" onclick="setFilter('spiritual',this)" id="filter-d2">Spiritual</div>
+  </div>
+  <div class="scroll-body" style="padding:10px 14px;" id="search-results"></div>
+  <div class="nav-bar">
+    <button class="nav-item" onclick="go('home')"><i class="ti ti-home"></i>Home</button>
+    <button class="nav-item" onclick="go('car')"><i class="ti ti-car"></i>Car</button>
+    <button class="nav-item" onclick="go('capture')"><i class="ti ti-notes"></i>Notes</button>
+    <button class="nav-item active" onclick="go('search')"><i class="ti ti-search"></i>Search</button>
+    <button class="nav-item" onclick="go('inbox')"><i class="ti ti-inbox"></i>Inbox</button>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div id="screen-detail" class="screen">
+  <div class="topbar">
+    <button class="tb-btn" onclick="go('search')"><i class="ti ti-arrow-left"></i></button>
+    <div class="topbar-title" id="det-topbar">Detail</div>
+    <button class="tb-btn accent" onclick="showToast('Formatted and ready to paste into OneNote.')"><i class="ti ti-brand-windows"></i></button>
+  </div>
+  <div class="scroll-body" style="padding:14px;" id="det-body"></div>
+  <div class="nav-bar">
+    <button class="nav-item" onclick="go('home')"><i class="ti ti-home"></i>Home</button>
+    <button class="nav-item" onclick="go('car')"><i class="ti ti-car"></i>Car</button>
+    <button class="nav-item" onclick="go('capture')"><i class="ti ti-notes"></i>Notes</button>
+    <button class="nav-item active" onclick="go('search')"><i class="ti ti-search"></i>Search</button>
+    <button class="nav-item" onclick="go('inbox')"><i class="ti ti-inbox"></i>Inbox</button>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="screen-settings" class="screen">
+  <div class="topbar">
+    <button class="tb-btn" onclick="go('home')"><i class="ti ti-arrow-left"></i></button>
+    <div class="topbar-title">Settings</div>
+    <button class="tb-btn" onclick="reopenSetup()"><i class="ti ti-refresh"></i> Setup</button>
+  </div>
+  <div class="scroll-body" style="padding:14px;">
+    <div style="background:var(--surface-1);border:0.5px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;">
+      <div style="padding:10px 14px;border-bottom:0.5px solid var(--border);font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Profile</div>
+      <div style="padding:14px;display:flex;align-items:center;gap:12px;">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;" id="settings-avatar">?</div>
+        <div><div style="font-size:15px;font-weight:600;color:var(--text-primary);" id="settings-name">Not set</div><div style="font-size:13px;color:var(--text-muted);" id="settings-role">Complete setup to configure</div></div>
+        <button class="tb-btn" style="margin-left:auto;" onclick="reopenSetup()"><i class="ti ti-edit"></i> Edit</button>
+      </div>
+    </div>
+    <div style="background:var(--surface-1);border:0.5px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;">
+      <div style="padding:10px 14px;border-bottom:0.5px solid var(--border);font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Life domains</div>
+      <div id="settings-domains" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+    <div style="background:var(--surface-1);border:0.5px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;">
+      <div style="padding:10px 14px;border-bottom:0.5px solid var(--border);font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Device and capture</div>
+      <div style="padding:12px 14px;font-size:13px;color:var(--text-secondary);" id="settings-device">Auto-detected</div>
+    </div>
+    <div style="background:var(--surface-1);border:0.5px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;">
+      <div style="padding:10px 14px;border-bottom:0.5px solid var(--border);font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Connections</div>
+      <div style="padding:14px;display:flex;align-items:center;gap:12px;">
+        <i class="ti ti-brand-windows" style="font-size:22px;color:var(--blue);"></i>
+        <div><div style="font-size:14px;font-weight:600;color:var(--text-primary);">Microsoft 365</div><div style="font-size:12px;color:var(--text-muted);" id="settings-ms-status">Not connected</div></div>
+        <button class="tb-btn" style="margin-left:auto;" onclick="connectMicrosoft()" id="settings-ms-btn">Connect</button>
+      </div>
+    </div>
+    <div style="background:var(--surface-1);border:0.5px solid var(--border);border-radius:12px;overflow:hidden;">
+      <div style="padding:10px 14px;border-bottom:0.5px solid var(--border);font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">App info</div>
+      <div style="padding:12px 14px;font-size:13px;color:var(--text-secondary);line-height:1.7;">My Second Brain v1.4<br>Built with Claude · <span style="color:var(--blue);cursor:pointer;" onclick="reopenSetup()">View privacy statement</span></div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="nav-item" onclick="go('home')"><i class="ti ti-home"></i>Home</button>
+    <button class="nav-item" onclick="go('car')"><i class="ti ti-car"></i>Car</button>
+    <button class="nav-item" onclick="go('capture')"><i class="ti ti-notes"></i>Notes</button>
+    <button class="nav-item" onclick="go('search')"><i class="ti ti-search"></i>Search</button>
+    <button class="nav-item" onclick="go('inbox')"><i class="ti ti-inbox"></i>Inbox</button>
+  </div>
+</div>
+
+<div class="toast" id="global-toast"></div>
+</div>
+
+<script>
+const APP_VERSION='1.4';
+const DC_COLORS=['#185FA5','#0F6E56','#534AB7'];
+const STYLE_NAMES={lined:'Lined',blank:'Blank',dot:'Dot grid'};
+const DEMO_CAR=`Had a long drive and talked through a few things with Gemini. The main thing is whether our pricing model is right for where the company is headed — we're still on the model we launched with three years ago. Gemini pushed me to think about what our best customers actually value — it's not the features we charge for, it's the outcomes. Also thinking about whether I need a Chief of Staff. I'm spending too much time on coordination that someone else could own. And I realized I haven't taken a real vacation in 18 months — that's not sustainable.`;
+const OCR_DEMO=['!! Q3 board deck due Friday — Sarah owns','!! Q3 board deck due Friday — Sarah owns\nDecision: 3 new hires approved in product\nMarcus — offer letters by Jun 30','!! Q3 board deck due Friday — Sarah owns\nDecision: 3 new hires approved in product\nMarcus — offer letters by Jun 30\n? NDA status with legal\nQ2 revenue on track — close confirmed'];
+
+let profile={name:'',role:'',setupComplete:false,setupVersion:'',msConnected:false};
+let domains=[{name:'Business',color:'#185FA5'},{name:'Personal',color:'#0F6E56'},{name:'Spiritual',color:'#534AB7'}];
+let defaultStyle='lined';
+let currentStyle='lined';
+let captureMode='write';
+let penTool='pen';
+let penColor='#1a1a1a';
+let penSize=1.5;
+let strokes=[];
+let curStroke=null;
+let drawing=false;
+let spenW=0,spenH=0;
+let carDomain='business';
+let voiceOn=false,carVoiceOn=false;
+let activeFilter='all';
+let setupStep=0;
+let dragSrc=null;
+let ocrTimer=null;
+
+let notes=[
+  {id:1,type:'meeting',mode:'write',title:'Board strategy session',date:'2026-06-25',attendees:'Board, CFO, COO',domain:'business',raw:'!! Approved $2.4M capex\nRevised Q3 target upward\n? Legal review on acquisition\nJohn flagged supply chain risk',summary:'Board approved major capex and revised Q3 targets. Legal review needed on acquisition.',decisions:['Approved $2.4M capex','Revised Q3 revenue target'],actions:[{text:'Sarah updates financial model',due:'Jun 30'},{text:'Legal reviews acquisition',due:'Jul 5'}],ideas:[],questions:[]},
+  {id:2,type:'car',mode:'car',title:'Q3 strategy brainstorm',date:'2026-06-23',domain:'business',raw:'Enterprise vs SMB focus. Retention stronger in enterprise. COO structure question.',summary:'Enterprise focus supported by strong retention data. Leadership structure needs deeper thinking.',ideas:['Double down on enterprise segment','Consider splitting COO role'],actions:[{text:'Pull enterprise retention data',due:'This week'}],decisions:[],questions:['What makes the international case credible?']},
+  {id:3,type:'meeting',mode:'type',title:'Client: Meridian Holdings',date:'2026-06-22',attendees:'Tom Hartley, Karen Wu',domain:'business',raw:'Tom wants analytics module\n!! Contract renewal Aug 1\nKaren concerned about onboarding timeline',summary:'Meridian open to expanded scope. Contract renewal Aug 1 critical.',decisions:['Explore analytics module'],actions:[{text:'Send scope proposal to Tom',due:'Jun 28'}],ideas:[],questions:[]},
+  {id:4,type:'car',mode:'car',title:'Family and faith priorities',date:'2026-06-20',domain:'spiritual',raw:'Sabbath as an act of faith. Time investment and legacy. Thinking about what I would regret in 10 years.',summary:'Deep reflection on time, legacy, and spiritual rest. Sabbath as a faith practice resonated.',ideas:['Schedule sabbath intentionally — don\'t wait for a gap','Identify 3 relationships to invest in this year'],actions:[{text:'Block one full day this month as intentional rest',due:'This month'}],decisions:[],questions:['Where am I performing rest rather than practicing it?']}
+];
+let inbox=[{id:101,type:'meeting',title:'Ops standup — urgent',date:'2026-06-27',domain:'business',raw:'!! Two senior engineers considering leaving. Compensation issue. Marcus flagged. Need to move fast on this.',processed:false}];
+
+function today(){return new Date().toISOString().split('T')[0];}
+function fmtDate(d){if(!d)return'';try{return new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}catch{return d;}}
+
+function showToast(msg){
+  const t=document.getElementById('global-toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+function loadPrefs(){
+  try{
+    const p=localStorage.getItem('msb_profile');if(p)profile=JSON.parse(p);
+    const d=localStorage.getItem('msb_domains');if(d)domains=JSON.parse(d);
+    const ds=localStorage.getItem('spen_default');if(ds&&STYLE_NAMES[ds]){defaultStyle=ds;currentStyle=ds;}
+  }catch{}
+}
+
+function savePrefs(){
+  try{localStorage.setItem('msb_profile',JSON.stringify(profile));localStorage.setItem('msb_domains',JSON.stringify(domains));}catch{}
+}
+
+function saveNotes(){
+  try{localStorage.setItem('msb_notes',JSON.stringify(notes));localStorage.setItem('msb_inbox',JSON.stringify(inbox));}catch{}
+}
+
+function loadNotes(){
+  try{
+    const n=localStorage.getItem('msb_notes');if(n)notes=JSON.parse(n);
+    const i=localStorage.getItem('msb_inbox');if(i)inbox=JSON.parse(i);
+  }catch{}
+}
+
+function needsSetup(){
+  return !profile.setupComplete||profile.setupVersion!==APP_VERSION;
+}
+
+function detectDevice(){
+  const w=window.screen?window.screen.width:window.innerWidth;
+  const h=window.screen?window.screen.height:window.innerHeight;
+  const pw=Math.max(w,h);
+  const ua=navigator.userAgent||'';
+  if(/fold/i.test(ua)||(pw>=720&&pw<=900&&(window.devicePixelRatio||1)>=3)){
+    return{name:'Galaxy Z Fold 5',icon:'ti-device-mobile',defaultMode:'voice',defaultStyle:'lined',desc:'Default capture: Voice\nDefault page style: Lined\nLayout: Compact, inner screen optimized'};
+  }
+  if(pw>=1200||(window.navigator.platform||'').toLowerCase().includes('win')){
+    return{name:'Microsoft Surface',icon:'ti-device-laptop',defaultMode:'type',defaultStyle:'lined',desc:'Default capture: Type\nDefault page style: Lined\nLayout: Full desktop, keyboard optimized'};
+  }
+  if(pw>=768){
+    return{name:'Samsung Galaxy Tab S6',icon:'ti-device-tablet',defaultMode:'write',defaultStyle:'dot',desc:'Default capture: Meeting Notes canvas\nDefault page style: Dot grid\nCanvas: Full screen, stylus optimized'};
+  }
+  return{name:'Mobile device',icon:'ti-device-mobile',defaultMode:'voice',defaultStyle:'lined',desc:'Default capture: Voice\nDefault page style: Lined'};
+}
+
+function applyDeviceDefaults(){
+  const dev=detectDevice();
+  captureMode=dev.defaultMode;
+  if(!localStorage.getItem('spen_default')){defaultStyle=dev.defaultStyle;currentStyle=dev.defaultStyle;}
+  const sub=document.getElementById('home-mode-sub');
+  if(sub){const ml={write:'Meeting Notes canvas',type:'Type to capture',voice:'Voice capture',photo:'Photo capture'};sub.textContent=ml[dev.defaultMode]||'Write, type, voice, photo';}
+}
+
+function setupDetect(){
+  const dev=detectDevice();
+  const ic=document.getElementById('det-icon');
+  const nm=document.getElementById('det-name');
+  const df=document.getElementById('det-defaults');
+  if(ic)ic.innerHTML=`<i class="ti ${dev.icon}"></i>`;
+  if(nm)nm.textContent=dev.name;
+  if(df)df.textContent=dev.desc;
+}
+
+function setupShow(){
+  setupStep=0;renderSetupStep();
+  document.getElementById('setup-screen').classList.add('visible');
+  setupDetect();
+}
+function setupHide(){document.getElementById('setup-screen').classList.remove('visible');}
+function reopenSetup(){setupStep=0;renderSetupStep();document.getElementById('setup-screen').classList.add('visible');}
+
+function renderSetupStep(){
+  document.querySelectorAll('.setup-step').forEach((s,i)=>s.classList.toggle('active',i===setupStep));
+  document.querySelectorAll('.prog-dot').forEach((d,i)=>{d.classList.toggle('done',i<setupStep);d.classList.toggle('active',i===setupStep);});
+  document.getElementById('step-num').textContent=setupStep+1;
+  document.getElementById('setup-back').style.display=setupStep>0?'block':'none';
+  document.getElementById('setup-next-lbl').textContent=setupStep===4?'Start using My Second Brain':'Continue';
+  validateStep(setupStep);
+}
+
+function validateStep(step){
+  const btn=document.getElementById('setup-next');if(!btn)return;
+  let valid=false;
+  if(step===0){valid=document.getElementById('setup-name').value.trim().length>0&&document.getElementById('setup-role').value.trim().length>0;}
+  else if(step===1||step===3){valid=true;}
+  else if(step===2){valid=[0,1,2].every(i=>document.getElementById('domain-'+i).value.trim().length>0);}
+  else if(step===4){valid=document.getElementById('privacy-agree').checked;}
+  btn.disabled=!valid;
+}
+
+function setupNext(){
+  if(setupStep===0){profile.name=document.getElementById('setup-name').value.trim();profile.role=document.getElementById('setup-role').value.trim();}
+  if(setupStep===2){domains=[0,1,2].map(i=>({name:document.getElementById('domain-'+i).value.trim(),color:DC_COLORS[i]}));updateDomainFilters();}
+  if(setupStep===4){
+    profile.setupComplete=true;profile.setupVersion=APP_VERSION;savePrefs();
+    applyDeviceDefaults();selectStyle(currentStyle);setupHide();
+    renderHome();updateSettingsScreen();
+    showToast('Welcome, '+profile.name+'. Your second brain is ready.');
+    return;
+  }
+  setupStep++;renderSetupStep();
+}
+
+function setupBack(){if(setupStep>0){setupStep--;renderSetupStep();}}
+
+function connectMicrosoft(){
+  const st=document.getElementById('ms-status');const row=document.getElementById('ms-row');
+  if(st)st.textContent='Connecting...';
+  setTimeout(()=>{
+    profile.msConnected=true;savePrefs();
+    if(st){st.className='connect-status ok';st.textContent='Connected';}
+    if(row)row.className='connect-row connected';
+    const sb=document.getElementById('settings-ms-btn');const ss=document.getElementById('settings-ms-status');
+    if(sb){sb.textContent='Connected';sb.disabled=true;}
+    if(ss)ss.textContent='Connected — OneNote and To Do sync active';
+    showToast('Microsoft 365 connected successfully');
+  },1400);
+}
+
+function skipMs(){setupStep++;renderSetupStep();}
+
+function dragStart(e){dragSrc=e.currentTarget.dataset.domain;}
+function dragOver(e){e.preventDefault();}
+function dropDomain(e){
+  e.preventDefault();const ti=e.currentTarget.dataset.domain;
+  if(dragSrc===null||dragSrc===ti)return;
+  const si=parseInt(dragSrc),t=parseInt(ti);
+  const rows=document.getElementById('domains-list').children;
+  const sv=document.getElementById('domain-'+si).value,tv=document.getElementById('domain-'+t).value;
+  document.getElementById('domain-'+si).value=tv;document.getElementById('domain-'+t).value=sv;
+  const sc=rows[si].querySelector('.domain-color').style.background,tc=rows[t].querySelector('.domain-color').style.background;
+  rows[si].querySelector('.domain-color').style.background=tc;rows[t].querySelector('.domain-color').style.background=sc;
+  dragSrc=null;
+}
+
+function updateDomainFilters(){
+  ['filter-d0','filter-d1','filter-d2'].forEach((id,i)=>{const el=document.getElementById(id);if(el&&domains[i])el.textContent=domains[i].name;});
+  const cd=document.getElementById('cap-domain');
+  if(cd)cd.innerHTML=domains.map((d,i)=>`<option value="${['business','personal','spiritual'][i]}">${d.name}</option>`).join('');
+  ['car-d-0','car-d-1','car-d-2'].forEach((id,i)=>{const el=document.getElementById(id);if(el&&domains[i])el.textContent=domains[i].name;});
+}
+
+function updateSettingsScreen(){
+  const n=document.getElementById('settings-name');const r=document.getElementById('settings-role');
+  const av=document.getElementById('settings-avatar');const dv=document.getElementById('settings-device');const dd=document.getElementById('settings-domains');
+  if(n)n.textContent=profile.name||'Not set';
+  if(r)r.textContent=profile.role||'';
+  if(av)av.textContent=(profile.name||'?').charAt(0).toUpperCase();
+  const dev=detectDevice();
+  if(dv)dv.textContent=`${dev.name} — ${dev.defaultMode} capture default`;
+  if(dd)dd.innerHTML=domains.map((d,i)=>`<div style="display:flex;align-items:center;gap:8px;"><div style="width:10px;height:10px;border-radius:50%;background:${d.color};flex-shrink:0;"></div><span style="font-size:14px;font-weight:600;color:var(--text-primary);">${d.name}</span><span style="font-size:12px;color:var(--text-muted);margin-left:auto;">domain ${i+1}</span></div>`).join('');
+}
+
+function go(s){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  const sc=document.getElementById('screen-'+s);if(!sc)return;
+  sc.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const ni=document.querySelector(`#screen-${s} .nav-item[onclick="go('${s}')"]`);if(ni)ni.classList.add('active');
+  if(s==='home')renderHome();
+  if(s==='search'){document.getElementById('search-q').value='';doSearch('');}
+  if(s==='inbox')renderInbox();
+  if(s==='settings')updateSettingsScreen();
+  if(s==='capture'){
+    document.getElementById('cap-ai-box').style.display='none';
+    document.getElementById('cap-ai-out').style.display='none';
+    document.getElementById('sheet-overlay').classList.remove('open');
+    setCaptureMode(captureMode);
+    setTimeout(()=>sizeCanvas(),60);
+  }
+}
+
+function renderHome(){
+  document.getElementById('home-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  const g=document.getElementById('home-greeting');
+  if(g)g.textContent=profile.name?`Good morning, ${profile.name}.`:'My Second Brain';
+  const cnt=inbox.filter(i=>!i.processed).length;
+  const badge=document.getElementById('inbox-badge');
+  if(badge){badge.textContent=cnt>0?cnt:'';badge.style.display=cnt>0?'inline':'none';}
+  document.getElementById('home-list').innerHTML=notes.slice(0,6).map(cardHTML).join('');
+}
+
+function cardHTML(m){
+  const di=['business','personal','spiritual'].indexOf(m.domain);
+  const col=di>=0?domains[di]?.color||'#888':'#888';
+  const dn=di>=0?domains[di]?.name||m.domain:m.domain;
+  const badge=m.mode==='write'?' · Canvas':m.type==='car'?' · Car':'';
+  return `<div class="mcard" onclick="openDetail(${m.id})">
+    <div style="width:9px;height:9px;border-radius:50%;background:${col};margin-top:6px;flex-shrink:0;"></div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:14px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.title}</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${fmtDate(m.date)}${m.attendees?' · '+m.attendees:''}${badge}</div>
+      ${m.summary?`<div style="font-size:13px;color:var(--text-secondary);margin-top:4px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${m.summary}</div>`:'<div style="font-size:12px;color:var(--text-muted);font-style:italic;margin-top:4px;">Not yet processed</div>'}
+    </div>
+    <div style="font-size:10px;padding:2px 8px;border-radius:8px;border:0.5px solid var(--border);color:var(--text-muted);background:var(--surface-0);margin-left:8px;flex-shrink:0;align-self:flex-start;">${dn}</div>
+  </div>`;
+}
+
+function renderInbox(){
+  const active=inbox.filter(i=>!i.processed);
+  const el=document.getElementById('inbox-list');
+  if(!active.length){el.innerHTML='<div style="text-align:center;padding:40px 16px;color:var(--text-muted);font-size:14px;"><i class="ti ti-check" style="font-size:32px;display:block;margin-bottom:10px;color:var(--teal);"></i>Inbox is clear</div>';return;}
+  el.innerHTML=active.map(i=>`<div style="background:var(--surface-1);border:0.5px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;">
+    <div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:3px;">${i.title}</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">${fmtDate(i.date)}</div>
+    <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">${i.raw}</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-primary" style="font-size:13px;padding:9px 14px;flex:none;" onclick="processInboxItem(${i.id})"><i class="ti ti-robot"></i> Process</button>
+      <button class="btn-ghost" style="font-size:13px;" onclick="dismissInbox(${i.id})">Dismiss</button>
+    </div>
+  </div>`).join('');
+}
+
+function dismissInbox(id){const i=inbox.find(x=>x.id===id);if(i){i.processed=true;notes.unshift({id:Date.now(),type:i.type,mode:'type',title:i.title,date:i.date,domain:i.domain,raw:i.raw,summary:'',decisions:[],actions:[],ideas:[],questions:[]});}saveNotes();renderInbox();renderHome();}
+
+async function processInboxItem(id){
+  const item=inbox.find(x=>x.id===id);if(!item)return;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:600,messages:[{role:'user',content:`Process this note for ${profile.name||'the CEO'}. Return ONLY JSON: {"summary":"2-3 sentences","actions":[{"text":"action","due":"timeframe"}]}
+Note: "${item.raw}"`}]})});
+    const data=await res.json();const p=JSON.parse(data.content[0].text.trim().replace(/```json|```/g,'').trim());
+    notes.unshift({id:Date.now(),type:item.type,mode:'type',title:item.title,date:item.date,domain:item.domain,raw:item.raw,summary:p.summary||'',decisions:[],actions:p.actions||[],ideas:[],questions:[]});
+  }catch{notes.unshift({id:Date.now(),type:item.type,mode:'type',title:item.title,date:item.date,domain:item.domain,raw:item.raw,summary:'',decisions:[],actions:[],ideas:[],questions:[]});}
+  item.processed=true;saveNotes();renderInbox();renderHome();
+}
+
+function setCaptureMode(m){
+  captureMode=m;
+  ['write','type','voice','photo'].forEach(x=>{
+    const tab=document.getElementById('mtab-'+x);if(tab)tab.classList.toggle('active',x===m);
+  });
+  document.getElementById('spen-region').style.display=m==='write'?'block':'none';
+  ['type','voice','photo'].forEach(x=>{const z=document.getElementById(x+'-zone');if(z)z.style.display=(x===m)?'flex':'none';});
+  const bb=document.getElementById('cap-bottom-bar');if(bb)bb.style.display=m==='write'?'none':'flex';
+  if(m==='write')setTimeout(()=>sizeCanvas(),40);
+}
+
+function selectStyle(s){
+  currentStyle=s;
+  ['lined','blank','dot'].forEach(x=>document.getElementById('chip-'+x).classList.toggle('active',x===s));
+  updateDefaultBtn();redrawSpen();
+}
+
+function updateDefaultBtn(){
+  ['lined','blank','dot'].forEach(s=>{const el=document.getElementById('star-'+s);if(el)el.classList.toggle('show',s===defaultStyle);});
+  const btn=document.getElementById('set-def-btn');const lbl=document.getElementById('set-def-lbl');
+  if(!btn||!lbl)return;
+  if(currentStyle===defaultStyle){btn.className='set-def-btn is-def';lbl.textContent='Default';}
+  else{btn.className='set-def-btn';lbl.textContent='Set '+STYLE_NAMES[currentStyle]+' as default';}
+}
+
+function setAsDefault(){
+  if(currentStyle===defaultStyle)return;
+  defaultStyle=currentStyle;
+  try{localStorage.setItem('spen_default',defaultStyle);}catch{}
+  updateDefaultBtn();showToast(STYLE_NAMES[defaultStyle]+' set as your default page style');
+}
+
+function setTool(t){penTool=t;document.getElementById('tool-pen').className='spen-tool'+(t==='pen'?' on':'');document.getElementById('tool-eraser').className='spen-tool'+(t==='eraser'?' era':'');}
+function setColor(c,el){penColor=c;document.querySelectorAll('.cdot').forEach(d=>d.classList.remove('sel'));el.classList.add('sel');setTool('pen');}
+function setSize(s,el){penSize=s;document.querySelectorAll('.szb').forEach(b=>b.classList.remove('on'));el.classList.add('on');}
+
+function sizeCanvas(){
+  const region=document.getElementById('spen-region');const canvas=document.getElementById('spen-fc');
+  if(!region||!canvas)return;
+  const dpr=window.devicePixelRatio||1;const rw=region.clientWidth;const rh=region.clientHeight||Math.round(window.innerHeight*0.55);
+  spenW=rw;spenH=rh;canvas.style.width=rw+'px';canvas.style.height=rh+'px';
+  canvas.width=Math.round(rw*dpr);canvas.height=Math.round(rh*dpr);
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);redrawSpen();
+}
+
+function drawBg(ctx){
+  const dpr=window.devicePixelRatio||1;const w=spenW,h=spenH;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w*dpr,h*dpr);ctx.scale(dpr,dpr);
+  ctx.fillStyle='#FAFAF8';ctx.fillRect(0,0,w,h);
+  if(currentStyle==='lined'){
+    ctx.strokeStyle='#E0E0D8';ctx.lineWidth=0.7;const sp=Math.round(h/Math.floor(h/32));
+    for(let y=sp;y<h;y+=sp){ctx.beginPath();ctx.moveTo(14,y);ctx.lineTo(w-14,y);ctx.stroke();}
+    ctx.strokeStyle='#F0CECD';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(52,0);ctx.lineTo(52,h);ctx.stroke();
+  }
+  if(currentStyle==='dot'){ctx.fillStyle='#C4C4BA';for(let y=24;y<h;y+=24){for(let x=24;x<w;x+=24){ctx.beginPath();ctx.arc(x,y,1.3,0,Math.PI*2);ctx.fill();}}}
+  ctx.restore();
+}
+
+function redrawSpen(){
+  const canvas=document.getElementById('spen-fc');if(!canvas)return;
+  const dpr=window.devicePixelRatio||1;const ctx=canvas.getContext('2d');
+  drawBg(ctx);ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
+  strokes.forEach(s=>{
+    if(s.points.length<2)return;ctx.save();
+    if(s.type==='eraser'){ctx.globalCompositeOperation='destination-out';ctx.strokeStyle='rgba(0,0,0,1)';ctx.lineWidth=s.size*4;}
+    else{ctx.globalCompositeOperation='source-over';ctx.strokeStyle=s.color;ctx.lineWidth=s.size;}
+    ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(s.points[0].x,s.points[0].y);
+    for(let i=1;i<s.points.length;i++){const p=s.points[i-1],c=s.points[i];ctx.quadraticCurveTo(p.x,p.y,(p.x+c.x)/2,(p.y+c.y)/2);}
+    ctx.stroke();ctx.restore();
+  });ctx.restore();
+}
+
+function getSpenPos(e){const canvas=document.getElementById('spen-fc');const r=canvas.getBoundingClientRect();const src=e.touches?e.touches[0]:e;return{x:src.clientX-r.left,y:src.clientY-r.top};}
+
+function initSpen(){
+  const canvas=document.getElementById('spen-fc');
+  canvas.addEventListener('mousedown',e=>{e.preventDefault();drawing=true;const pos=getSpenPos(e);curStroke={type:penTool==='eraser'?'eraser':'pen',points:[pos],color:penColor,size:penSize};strokes.push(curStroke);});
+  canvas.addEventListener('mousemove',e=>{if(!drawing||!curStroke)return;e.preventDefault();curStroke.points.push(getSpenPos(e));redrawSpen();});
+  canvas.addEventListener('mouseup',()=>{drawing=false;curStroke=null;});
+  canvas.addEventListener('mouseleave',()=>{drawing=false;curStroke=null;});
+  canvas.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;const pos=getSpenPos(e);curStroke={type:penTool==='eraser'?'eraser':'pen',points:[pos],color:penColor,size:penSize};strokes.push(curStroke);},{passive:false});
+  canvas.addEventListener('touchmove',e=>{if(!drawing||!curStroke)return;e.preventDefault();curStroke.points.push(getSpenPos(e));redrawSpen();},{passive:false});
+  canvas.addEventListener('touchend',()=>{drawing=false;curStroke=null;});
+}
+
+function clearCanvas(){strokes=[];curStroke=null;redrawSpen();}
+function undoStroke(){if(strokes.length>0)strokes.pop();redrawSpen();}
+
+function openSheet(){
+  document.getElementById('cap-ai-box').style.display='none';document.getElementById('cap-ai-out').style.display='none';
+  document.getElementById('sheet-overlay').classList.add('open');
+  const ta=document.getElementById('ocr-ta');
+  if(captureMode==='type'){ta.value=document.getElementById('type-notes').value;return;}
+  if(captureMode==='voice'){ta.value=document.getElementById('voice-text').textContent;return;}
+  if(captureMode==='photo'){ta.value=document.getElementById('photo-result').textContent;return;}
+  if(strokes.length===0){ta.value='';ta.placeholder='Write on the canvas first, then tap Read.';return;}
+  ta.value='Reading your handwriting...';clearInterval(ocrTimer);let step=0;
+  setTimeout(()=>{ta.value=OCR_DEMO[0];ocrTimer=setInterval(()=>{step++;if(step<OCR_DEMO.length)ta.value=OCR_DEMO[step];else clearInterval(ocrTimer);},900);},700);
+}
+
+function closeSheet(){document.getElementById('sheet-overlay').classList.remove('open');}
+function maybeCloseSheet(e){if(e.target===document.getElementById('sheet-overlay'))closeSheet();}
+
+async function processAI(){
+  const raw=document.getElementById('ocr-ta').value.trim();if(!raw||raw.length<8){alert('Add some notes first.');return;}
+  const box=document.getElementById('cap-ai-box');box.style.display='block';
+  document.getElementById('cap-spin').style.display='inline-block';document.getElementById('cap-ai-status').textContent='Processing your notes...';
+  document.getElementById('cap-ai-out').style.display='none';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:900,messages:[{role:'user',content:`Process these meeting notes for ${profile.name||'the CEO'}. Return ONLY valid JSON, no markdown.
+Notes: "${raw}" Meeting: "${document.getElementById('cap-mtitle').value||'Meeting'}"
+{"summary":"2-3 sentences","decisions":["decision"],"actions":[{"text":"action","owner":"person or ${profile.name||'You'}","due":"timeframe"}]}`}]})});
+    const data=await res.json();const p=JSON.parse(data.content[0].text.trim().replace(/```json|```/g,'').trim());
+    document.getElementById('cap-spin').style.display='none';document.getElementById('cap-ai-status').textContent='Done';
+    document.getElementById('cap-sum').textContent=p.summary||'';
+    document.getElementById('cap-decs').innerHTML=(p.decisions||[]).map(d=>`<div class="ai-item" style="margin-bottom:5px"><div class="ai-dot" style="background:#534AB7"></div><div class="ai-t">${d}</div></div>`).join('');
+    document.getElementById('cap-acts').innerHTML=(p.actions||[]).map(a=>`<div class="ai-act" style="margin-bottom:5px"><div class="ai-chk"></div><div class="ai-at">${a.text}<span style="display:block;font-size:12px;color:#085041;margin-top:2px">Owner: ${a.owner||profile.name||'You'} · Due: ${a.due}</span></div></div>`).join('');
+    document.getElementById('cap-ai-out').style.display='block';
+    const note={id:Date.now(),type:'meeting',mode:captureMode,title:document.getElementById('cap-mtitle').value||'New note',date:today(),domain:document.getElementById('cap-domain').value||'business',raw:raw,summary:p.summary||'',decisions:p.decisions||[],actions:p.actions||[],ideas:[],questions:[]};
+    notes.unshift(note);saveNotes();
+  }catch{document.getElementById('cap-spin').style.display='none';document.getElementById('cap-ai-status').textContent='Saved — AI unavailable';saveFromSheet();}
+}
+
+function saveFromSheet(){
+  notes.unshift({id:Date.now(),type:'meeting',mode:captureMode,title:document.getElementById('cap-mtitle').value||'New note',date:today(),domain:document.getElementById('cap-domain').value||'business',raw:document.getElementById('ocr-ta').value,summary:'',decisions:[],actions:[],ideas:[],questions:[]});
+  saveNotes();closeSheet();go('home');
+}
+
+function saveRaw(){notes.unshift({id:Date.now(),type:'meeting',mode:captureMode,title:'New note',date:today(),domain:'business',raw:'',summary:'',decisions:[],actions:[],ideas:[],questions:[]});saveNotes();go('home');}
+
+function toggleVoice(){
+  voiceOn=!voiceOn;const ring=document.getElementById('voice-ring'),icon=document.getElementById('voice-icon');
+  if(voiceOn){ring.style.background='#FCEBEB';ring.style.borderColor='#F09595';icon.className='ti ti-player-stop';icon.style.color='#A32D2D';document.getElementById('voice-status').textContent='Recording...';
+    const demo=['Team standup — agenda items noted...','!! Board deck due Friday — Sarah owns...','!! Board deck due Friday — Sarah owns... Decision: 3 new hires approved... ? NDA status with legal'];
+    let s=0;const t=setInterval(()=>{if(s<demo.length){document.getElementById('voice-text').textContent=demo[s];s++;}else{clearInterval(t);voiceOn=false;ring.style.background='var(--blue-light)';ring.style.borderColor='var(--blue-mid)';icon.className='ti ti-microphone';icon.style.color='var(--blue)';document.getElementById('voice-status').textContent='Done — review and process';}},1800);}
+  else{ring.style.background='var(--blue-light)';ring.style.borderColor='var(--blue-mid)';icon.className='ti ti-microphone';icon.style.color='var(--blue)';}
+}
+
+function simPhoto(){const r=document.getElementById('photo-result');r.style.display='block';r.textContent='Extracting text from photo...';setTimeout(()=>{r.textContent='!! Board deck due Friday — Sarah owns\nDecision: 3 new hires approved in product\nMarcus — send offer letters by Jun 30\n? NDA status with legal team\nQ2 revenue on track — close confirmed';},1200);}
+
+function showCarNotes(){document.getElementById('car-notes').style.display='block';document.getElementById('car-voice-z').style.display='none';}
+function showCarVoice(){document.getElementById('car-voice-z').style.display='block';document.getElementById('car-notes').style.display='none';}
+
+function setCarDomain(d,el){
+  carDomain=d;document.querySelectorAll('#car-domain-btns div').forEach(b=>{b.style.background='var(--surface-1)';b.style.color='var(--text-secondary)';b.style.borderWidth='0.5px';b.style.borderColor='var(--border-strong)';b.style.fontWeight='400';});
+  const c={business:['var(--blue-light)','var(--blue-dark)','var(--blue)'],personal:['var(--teal-light)','var(--teal-dark)','var(--teal-mid)'],spiritual:['var(--purple-light)','var(--purple-dark)','var(--purple-mid)']}[d]||['var(--blue-light)','var(--blue-dark)','var(--blue)'];
+  el.style.background=c[0];el.style.color=c[1];el.style.borderColor=c[2];el.style.borderWidth='1.5px';el.style.fontWeight='600';
+}
+
+function simulateCar(){
+  document.getElementById('car-title').value='Pricing model and leadership structure';showCarNotes();
+  let i=0;const words=DEMO_CAR.split(' ');document.getElementById('car-notes').value='';
+  const t=setInterval(()=>{if(i<words.length){document.getElementById('car-notes').value+=words[i]+' ';i++;}else clearInterval(t);},28);
+  setCarDomain('business',document.getElementById('car-d-0'));
+}
+
+function toggleCarVoice(){
+  carVoiceOn=!carVoiceOn;const ring=document.getElementById('car-ring'),icon=document.getElementById('car-vicon');
+  if(carVoiceOn){ring.style.background='#FCEBEB';ring.style.borderColor='#F09595';icon.className='ti ti-player-stop';icon.style.color='#A32D2D';document.getElementById('car-vstatus').textContent='Recording...';
+    const demo=['Talking through pricing concerns...','Enterprise vs SMB — retention data strongly supports enterprise focus...','Also need to hire a Chief of Staff. Too much coordination overhead draining strategy time.'];
+    let s=0;const t=setInterval(()=>{if(s<demo.length){document.getElementById('car-vtext').textContent=demo[s];s++;}else{clearInterval(t);carVoiceOn=false;ring.style.background='var(--teal-light)';ring.style.borderColor='var(--teal-mid)';icon.className='ti ti-microphone';icon.style.color='var(--teal)';document.getElementById('car-vstatus').textContent='Done — process with Claude';document.getElementById('car-notes').value=document.getElementById('car-vtext').textContent;}},1700);}
+  else{ring.style.background='var(--teal-light)';ring.style.borderColor='var(--teal-mid)';icon.className='ti ti-microphone';icon.style.color='var(--teal)';document.getElementById('car-notes').value=document.getElementById('car-vtext').textContent;}
+}
+
+async function processCarSession(){
+  const raw=document.getElementById('car-notes').value.trim();const title=document.getElementById('car-title').value||'Car session';
+  if(!raw||raw.length<10){alert('Add notes first — paste, dictate, or tap Demo.');return;}
+  document.getElementById('car-ai-panel').style.display='block';document.getElementById('car-spin').style.display='inline-block';
+  document.getElementById('car-ai-status').textContent='Structuring your session...';document.getElementById('car-ai-out').style.display='none';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:900,messages:[{role:'user',content:`Structure this CEO car brainstorm for ${profile.name||'the CEO'}. Return ONLY valid JSON, no markdown.
+Session: "${raw}" Title: "${title}"
+{"summary":"2-3 sentences","ideas":["key idea"],"actions":[{"text":"action","due":"timeframe"}],"questions":["open question to explore further"]}`}]})});
+    const data=await res.json();const p=JSON.parse(data.content[0].text.trim().replace(/```json|```/g,'').trim());
+    document.getElementById('car-spin').style.display='none';document.getElementById('car-ai-status').textContent='Session structured';
+    document.getElementById('car-sum').textContent=p.summary||'';
+    document.getElementById('car-ideas').innerHTML=(p.ideas||[]).map(i=>`<div class="ai-item" style="margin-bottom:5px"><div class="ai-dot" style="background:#534AB7"></div><div class="ai-t">${i}</div></div>`).join('');
+    document.getElementById('car-acts').innerHTML=(p.actions||[]).map(a=>`<div class="ai-act" style="margin-bottom:5px"><div class="ai-chk"></div><div class="ai-at">${a.text}<span style="display:block;font-size:12px;color:#085041;margin-top:2px">Due: ${a.due}</span></div></div>`).join('');
+    document.getElementById('car-qs').innerHTML=(p.questions||[]).map(q=>`<div class="ai-item" style="margin-bottom:5px"><div class="ai-dot" style="background:#854F0B"></div><div class="ai-t">${q}</div></div>`).join('');
+    document.getElementById('car-ai-out').style.display='block';
+    const note={id:Date.now(),type:'car',mode:'car',title:title,date:today(),domain:carDomain,raw:raw,summary:p.summary||'',ideas:p.ideas||[],actions:p.actions||[],questions:p.questions||[],decisions:[]};
+    notes.unshift(note);saveNotes();
+  }catch{document.getElementById('car-spin').style.display='none';document.getElementById('car-ai-status').textContent='Saved — AI unavailable';notes.unshift({id:Date.now(),type:'car',mode:'car',title:title,date:today(),domain:carDomain,raw:raw,summary:'',ideas:[],actions:[],questions:[],decisions:[]});saveNotes();}
+}
+
+function saveCarRaw(){
+  inbox.unshift({id:Date.now(),type:'car',title:document.getElementById('car-title').value||'Car session',date:today(),domain:carDomain,raw:document.getElementById('car-notes').value,processed:false});
+  saveNotes();go('home');
+}
+
+function doSearch(q){
+  let filtered=notes.filter(m=>{
+    if(activeFilter==='meeting'&&m.type!=='meeting')return false;
+    if(activeFilter==='car'&&m.type!=='car')return false;
+    if(activeFilter==='business'&&m.domain!=='business')return false;
+    if(activeFilter==='personal'&&m.domain!=='personal')return false;
+    if(activeFilter==='spiritual'&&m.domain!=='spiritual')return false;
+    if(!q)return true;
+    return(m.title+' '+(m.attendees||'')+' '+(m.raw||'')+' '+(m.summary||'')).toLowerCase().includes(q.toLowerCase());
+  });
+  const el=document.getElementById('search-results');
+  if(!filtered.length){el.innerHTML='<div style="text-align:center;padding:40px 16px;color:var(--text-muted);font-size:14px;"><i class="ti ti-search" style="font-size:32px;display:block;margin-bottom:10px;"></i>No results found</div>';return;}
+  el.innerHTML=filtered.map(cardHTML).join('');
+}
+
+function setFilter(f,el){
+  activeFilter=f;document.querySelectorAll('#screen-search .pchip').forEach(b=>b.classList.remove('active'));el.classList.add('active');
+  doSearch(document.getElementById('search-q').value);
+}
+
+function openDetail(id){
+  const m=notes.find(x=>x.id===id);if(!m)return;
+  document.getElementById('det-topbar').textContent=m.title;
+  const di=['business','personal','spiritual'].indexOf(m.domain);
+  const col=di>=0?domains[di]?.color||'#888':'#888';
+  const dn=di>=0?domains[di]?.name||m.domain:m.domain;
+  let html=`<div style="font-size:20px;font-weight:700;color:var(--text-primary);margin-bottom:4px;">${m.title}</div>
+  <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">${fmtDate(m.date)}${m.attendees?' · '+m.attendees:''}${m.mode==='write'?' · Canvas':m.type==='car'?' · Car session':''}</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+    <span style="font-size:12px;padding:4px 10px;border-radius:10px;background:${col}20;color:${col};border:0.5px solid ${col}60;font-weight:600;">${dn}</span>
+    ${m.type==='car'?'<span style="font-size:12px;padding:4px 10px;border-radius:10px;background:var(--teal-light);color:var(--teal-dark);border:0.5px solid var(--teal-mid);font-weight:600;"><i class="ti ti-car" style="font-size:12px"></i> Car session</span>':''}
+  </div>`;
+  if(m.summary)html+=`<div style="margin-bottom:14px;"><div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">AI summary</div><div style="font-size:14px;color:var(--text-secondary);line-height:1.65;background:var(--surface-1);border-radius:10px;padding:12px 14px;border:0.5px solid var(--border);">${m.summary}</div></div>`;
+  if(m.ideas&&m.ideas.length)html+=`<div style="margin-bottom:14px;"><div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Key ideas</div>${m.ideas.map(i=>`<div class="ai-item" style="margin-bottom:5px"><div class="ai-dot" style="background:#534AB7"></div><div class="ai-t">${i}</div></div>`).join('')}</div>`;
+  if(m.decisions&&m.decisions.length)html+=`<div style="margin-bottom:14px;"><div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Decisions</div>${m.decisions.map(d=>`<div class="ai-item" style="margin-bottom:5px;background:var(--purple-light);border-color:var(--purple-mid)"><div class="ai-dot" style="background:#534AB7"></div><div class="ai-t" style="color:var(--purple-dark);">${d}</div></div>`).join('')}</div>`;
+  if(m.actions&&m.actions.length)html+=`<div style="margin-bottom:14px;"><div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Action items</div>${m.actions.map(a=>`<div class="ai-act" style="margin-bottom:5px"><div class="ai-chk"></div><div class="ai-at">${typeof a==='string'?a:a.text}${typeof a==='object'&&a.due?`<span style="display:block;font-size:12px;color:var(--teal-dark);margin-top:2px">Due: ${a.due}</span>`:''}</div></div>`).join('')}</div>`;
+  if(m.questions&&m.questions.length)html+=`<div style="margin-bottom:14px;"><div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Open questions</div>${m.questions.map(q=>`<div class="ai-item" style="margin-bottom:5px"><div class="ai-dot" style="background:#854F0B"></div><div class="ai-t">${q}</div></div>`).join('')}</div>`;
+  html+=`<div><div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Raw notes</div><div style="font-size:13px;color:var(--text-secondary);background:var(--surface-1);border-radius:10px;padding:12px 14px;border:0.5px solid var(--border);white-space:pre-wrap;line-height:1.7;">${m.raw||'—'}</div></div>`;
+  document.getElementById('det-body').innerHTML=html;
+  go('detail');
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
+
+window.addEventListener('load',()=>{
+  loadPrefs();loadNotes();
+  try{const ds=localStorage.getItem('spen_default');if(ds&&STYLE_NAMES[ds]){defaultStyle=ds;currentStyle=ds;}}catch{}
+  initSpen();applyDeviceDefaults();selectStyle(currentStyle);updateDomainFilters();
+  renderHome();doSearch('');
+  if(needsSetup()){setupShow();}else{setupHide();updateSettingsScreen();}
+});
+
+window.addEventListener('resize',()=>{const s=[...strokes];sizeCanvas();strokes=s;redrawSpen();});
+</script>
+</body>
+</html>
